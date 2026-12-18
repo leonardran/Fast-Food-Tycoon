@@ -12,7 +12,7 @@ The iOS app and the Mac app are two thin entry points over the same views.
 
 Grab the latest Mac build from the
 [Releases page](https://github.com/leonardran/Fast-Food-Tycoon/releases):
-unzip `Fast Food Tycoon Mac.zip`, move the app to Applications and open it.
+unzip the downloaded zip, move the app to Applications and open it.
 The app is ad-hoc signed, so macOS may ask you to confirm the first launch
 (System Settings → Privacy & Security → Open Anyway).
 
