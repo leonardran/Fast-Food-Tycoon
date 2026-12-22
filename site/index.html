@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fast Food Tycoon — build your burger empire</title>
+<meta name="description" content="Fast Food Tycoon is a fast-food empire builder for iPhone, iPad, Mac and the browser. Open outlets across town, price the menu, run shifts, hire managers, send delivery scooters and keep the regulars coming back." />
+<meta name="theme-color" content="#06A9CF" />
+<meta property="og:title" content="Fast Food Tycoon" />
+<meta property="og:description" content="A fast-food empire builder for iPhone, iPad, Mac and the browser." />
+<meta property="og:image" content="/icon.png" />
+<link rel="icon" href="/icon.png" />
+<style>
+  :root {
+    --teal: #06A9CF;
+    --teal-dark: #0788A8;
+    --deep: #073B4C;
+    --ink: #102E38;
+    --cream: #FFF6E4;
+    --paper: #FFFDF7;
+    --orange: #F49B1E;
+    --orange-dark: #D97807;
+    --red: #E23B2E;
+    --yellow: #FFD34D;
+    --green: #3CA55C;
+    --line: rgba(7, 59, 76, 0.14);
+    --shadow: 0 18px 48px rgba(5, 49, 63, 0.22);
+    --radius: 26px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--teal);
+    color: var(--ink);
+    font-family: "Avenir Next", "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; }
+
+  .wrap {
+    width: min(1160px, calc(100% - 40px));
+    margin: 0 auto;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 18px;
+  }
+
+  .brand img {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(4, 45, 59, 0.28);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav a {
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    color: #fff;
+    transition: background 140ms ease, color 140ms ease;
+  }
+
+  .nav a:hover { background: rgba(255, 255, 255, 0.18); }
+
+  .nav a.nav-play {
+    background: var(--deep);
+    color: var(--cream);
+  }
+
+  .nav a.nav-play:hover { background: var(--ink); }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+    gap: 48px;
+    align-items: center;
+    padding: 48px 0 86px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(7, 59, 76, 0.16);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 4px rgba(255, 211, 77, 0.25);
+  }
+
+  h1 {
+    color: #fff;
+    font-size: clamp(46px, 8vw, 88px);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    font-weight: 900;
+    margin: 20px 0 22px;
+    text-wrap: balance;
+  }
+
+  h1 strong {
+    color: var(--yellow);
+    font-weight: 900;
+  }
+
+  .lede {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: clamp(17px, 2.2vw, 20px);
+    max-width: 560px;
+    margin: 0 0 30px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 0 24px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 16px;
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  }
+
+  .button:hover { transform: translateY(-2px); }
+
+  .button svg { width: 20px; height: 20px; flex: none; }
+
+  .button-primary {
+    background: var(--orange);
+    color: var(--deep);
+    box-shadow: 0 6px 0 var(--orange-dark), 0 16px 30px rgba(5, 49, 63, 0.24);
+  }
+
+  .button-primary:hover {
+    background: #FFAE37;
+    box-shadow: 0 8px 0 var(--orange-dark), 0 18px 34px rgba(5, 49, 63, 0.26);
+  }
+
+  .button-ghost {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .button-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+  .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 600;
+    font-size: 13px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .platforms li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .platforms li::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(60, 165, 92, 0.24);
+  }
+
+  .hero-art {
+    display: flex;
+    justify-content: center;
+    position: relative;
+  }
+
+  .icon-frame {
+    width: min(380px, 78vw);
+    aspect-ratio: 1;
+    padding: 14px;
+    background: var(--cream);
+    border-radius: 76px;
+    box-shadow: var(--shadow), 0 0 0 10px rgba(255, 246, 228, 0.28);
+    transform: rotate(3deg);
+  }
+
+  .icon-frame img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 62px;
+  }
+
+  .sticker {
+    position: absolute;
+    right: max(0px, 4%);
+    bottom: 22px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    padding: 12px 18px;
+    border-radius: 14px;
+    transform: rotate(-5deg);
+    box-shadow: 0 10px 24px rgba(5, 49, 63, 0.28);
+    border: 3px solid var(--cream);
+  }
+
+  .section {
+    padding: 74px 0;
+  }
+
+  .section-cream {
+    background: var(--cream);
+    border-radius: 48px 48px 0 0;
+    box-shadow: 0 -18px 50px rgba(5, 49, 63, 0.16);
+  }
+
+  .section-deep {
+    background: var(--deep);
+    color: #fff;
+  }
+
+  .kicker {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal-dark);
+    margin: 0 0 12px;
+  }
+
+  .section-deep .kicker { color: var(--yellow); }
+
+  h2 {
+    font-size: clamp(32px, 5vw, 50px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    font-weight: 900;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+
+  .section-intro {
+    font-size: 18px;
+    max-width: 680px;
+    margin: 0 0 38px;
+    color: rgba(16, 46, 56, 0.78);
+  }
+
+  .section-deep .section-intro { color: rgba(255, 255, 255, 0.78); }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .feature {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 0 rgba(7, 59, 76, 0.06);
+  }
+
+  .feature-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    background: var(--teal);
+    color: #fff;
+  }
+
+  .feature:nth-child(3n+2) .feature-icon { background: var(--orange); color: var(--deep); }
+  .feature:nth-child(3n+3) .feature-icon { background: var(--red); }
+  .feature:nth-child(3n+4) .feature-icon { background: var(--green); }
+  .feature-icon svg { width: 24px; height: 24px; }
+
+  .feature h3 {
+    font-size: 19px;
+    margin: 0 0 8px;
+    letter-spacing: -0.015em;
+    font-weight: 800;
+  }
+
+  .feature p {
+    margin: 0;
+    font-size: 14.5px;
+    color: rgba(16, 46, 56, 0.76);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 38px 0 0;
+  }
+
+  .stat {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 20px;
+    padding: 20px;
+  }
+
+  .stat b {
+    display: block;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--yellow);
+    margin-bottom: 8px;
+  }
+
+  .stat span { font-size: 13.5px; color: rgba(255, 255, 255, 0.78); }
+
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .way {
+    background: var(--paper);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .way-art {
+    aspect-ratio: 16 / 10;
+    background: var(--teal);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .way-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .way-art.icon-art { background: var(--teal); }
+
+  .way-art.icon-art img {
+    width: 62%;
+    height: 62%;
+    object-fit: contain;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+  }
+
+  .way-body {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .way h3 { margin: 0; font-size: 21px; letter-spacing: -0.02em; }
+
+  .way p {
+    margin: 0;
+    color: rgba(16, 46, 56, 0.76);
+    font-size: 14.5px;
+    flex: 1;
+  }
+
+  .way a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    color: var(--teal-dark);
+    text-decoration: none;
+    margin-top: 4px;
+  }
+
+  .way a:hover { color: var(--deep); }
+
+  .way code {
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 12.5px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    border-radius: 9px;
+    display: block;
+    overflow-x: auto;
+    color: var(--deep);
+  }
+
+  .under {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .under-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .under-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 16px;
+    padding: 15px 17px;
+    font-size: 14.5px;
+    color: rgba(255, 255, 255, 0.86);
+  }
+
+  .under-list li b { color: #fff; }
+
+  .under-list li::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .site-footer {
+    background: var(--deep);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 30px 0 40px;
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13.5px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+
+  .footer-links a {
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .footer-links a:hover { color: var(--yellow); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
+    .hero-art { order: -1; }
+    .icon-frame { width: min(250px, 62vw); border-radius: 56px; padding: 10px; }
+    .icon-frame img { border-radius: 46px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ways { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .under { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 620px) {
+    .wrap { width: min(100% - 28px, 1160px); }
+    .site-header { padding: 16px 0; }
+    .nav a:not(.nav-play) { display: none; }
+    .section { padding: 54px 0; }
+    .section-cream { border-radius: 32px 32px 0 0; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .actions .button { flex: 1 1 100%; }
+    .sticker { right: 0; bottom: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .button, .button:hover { transition: none; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header wrap">
+  <a class="brand" href="/">
+    <img src="/icon.png" alt="" />
+    Fast Food Tycoon
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#play">Ways to play</a>
+    <a href="https://github.com/leonardran/Fast-Food-Tycoon" rel="noopener">GitHub</a>
+    <a class="nav-play" href="/play/">Play now</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div>
+      <span class="eyebrow">iPhone · iPad · Mac · Browser</span>
+      <h1>Build the<br />burger <strong>empire.</strong></h1>
+      <p class="lede">Open a burger stand on a quiet corner, price the menu, work the grill yourself and grow the chain across town — one outlet, one regular and one rival at a time.</p>
+      <div class="actions">
+        <a class="button button-primary" href="https://github.com/leonardran/Fast-Food-Tycoon/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          Download for Mac
+        </a>
+        <a class="button button-ghost" href="/play/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Play in browser
+        </a>
+      </div>
+      <ul class="platforms">
+        <li>Free and open source</li>
+        <li>No ads, no tracking</li>
+        <li>Autosaves as you play</li>
+      </ul>
+    </div>
+    <div class="hero-art">
+      <div class="icon-frame">
+        <img src="/icon.png" alt="Fast Food Tycoon app icon: a smiling burger over a burger stand" />
+      </div>
+      <span class="sticker">FROM $0 TO FLAGSHIP</span>
+    </div>
+  </section>
+
+  <section class="section section-cream" id="features">
+    <div class="wrap">
+      <p class="kicker">Run the whole chain</p>
+      <h2>Every outlet has a line.<br />Your job is to keep it moving.</h2>
+      <p class="section-intro">Fast Food Tycoon is a living town simulation: customers walk in from the pavements, weigh your prices against the rival down the street, and remember the shops that treat them well.</p>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-6 7 6v11"/><path d="M9 21v-6h6v6"/></svg></div>
+          <h3>Build across town</h3>
+          <p>Seven districts unlock on reputation, from Riverside Corner to Downtown. Five outlet types — Burger Stand to Flagship Restaurant — each with its own rent, seats and queue.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/><circle cx="19" cy="17" r="2"/></svg></div>
+          <h3>Price the menu</h3>
+          <p>Burgers first; fries, salad, coffee, shakes, chicken and ice cream arrive as you grow. Set every price and watch cheap prices pull a crowd and dear ones empty the queue.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M9 13h6"/><path d="M9 16h6"/></svg></div>
+          <h3>Step behind the counter</h3>
+          <p>Visit any open shop for a hands-on rush: tap the grill to cook patties, serve guests before their patience runs out and build a combo for bigger tips.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></svg></div>
+          <h3>Plan day and night shifts</h3>
+          <p>Cooks and cashiers work day or night shifts at different wages. Staff go home at 18:00, so an outlet without a night cook stalls at dinner — and midnight still charges both shifts.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5z"/><path d="M9 9h6"/><path d="M9 13h4"/><path d="M9 17h6"/></svg></div>
+          <h3>Hire a shop manager</h3>
+          <p>A manager keeps one cook and one cashier on the current shift and nudges the burger price toward a queue that stays busy. The panel shows every change they made — and the wages are steep.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6"/><path d="M6 14l3-5h5l2 5"/><path d="M14 9V6h3"/></svg></div>
+          <h3>Send the delivery scooter</h3>
+          <p>A $600 scooter sends a rider out with an off-map order for the menu ticket plus a tip. The rider has to ride back before the next run; bigger outlets take a second rider.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg></div>
+          <h3>Keep the regulars</h3>
+          <p>Named regulars pick a favourite item and come back every few days. They pay and tip better, but they notice a price rise or a favourite taken off the board and stop coming.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a2 2 0 0 0 0 4h1"/><path d="M16 6h3a2 2 0 0 1 0 4h-1"/><path d="M12 13v4"/><path d="M8 21h8"/><path d="M10 17h4"/></svg></div>
+          <h3>Open a rival chain</h3>
+          <p>A rival opens outlets in each district as it unlocks, with its own menu and prices. Customers weigh its appeal against yours; win them back with better prices and menu to earn reputation.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
+          <h3>Grow on reputation</h3>
+          <p>Every served customer and every rival crowd won raises your reputation. It unlocks neighbourhoods, new menu items and bigger outlets — all the way to a Flagship in Downtown.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-deep" aria-label="The game in numbers">
+    <div class="wrap">
+      <p class="kicker">A whole town, one screen</p>
+      <h2>Small stand. Big appetite.</h2>
+      <div class="stats">
+        <div class="stat"><b>7</b><span>Districts, each with its own rent and crowd</span></div>
+        <div class="stat"><b>5</b><span>Outlet types, from a $850 stand to a $12,000 flagship</span></div>
+        <div class="stat"><b>7</b><span>Menu items to unlock, price and take off the board</span></div>
+        <div class="stat"><b>40×40</b><span>Tiles of living town with roads, shops and plots</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="play">
+    <div class="wrap">
+      <p class="kicker">Ways to play</p>
+      <h2>Pick your counter.</h2>
+      <p class="section-intro">The same game runs as a native SwiftUI app on iPhone, iPad and Mac, and as the browser original — no install needed.</p>
+
+      <div class="ways">
+        <article class="way">
+          <div class="way-art icon-art">
+            <img src="/icon.png" alt="Fast Food Tycoon app icon" />
+          </div>
+          <div class="way-body">
+            <h3>Mac</h3>
+            <p>The latest signed build is on the releases page. Unzip it, move the app to Applications and start serving.</p>
+            <a href="https://github.com/leonardran/Fast-Food-Tycoon/releases/latest">Download the Mac build <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="way">
+          <div class="way-art">
+            <img src="/play/assets/title.jpg" alt="Fast Food Tycoon title screen" />
+          </div>
+          <div class="way-body">
+            <h3>Browser</h3>
+            <p>Play the classic web original straight from this page, on desktop or touch. Drag to pan, scroll or pinch to zoom, space to pause.</p>
+            <a href="/play/">Play in browser <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        <article class="way">
+          <div class="way-body" style="padding-top:26px">
+            <h3>iPhone &amp; iPad</h3>
+            <p>The native app builds from the Xcode project in the repository with the iOS 26 SDK. Clone it and press Run.</p>
+            <code>git clone https://github.com/leonardran/Fast-Food-Tycoon.git</code>
+            <a href="https://github.com/leonardran/Fast-Food-Tycoon#build-the-mac-app">Read the build notes <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-deep" id="under-the-hood">
+    <div class="wrap">
+      <p class="kicker">Under the hood</p>
+      <h2>One file, a whole town.</h2>
+      <div class="under">
+        <div>
+          <p class="section-intro">The native app keeps its model, simulation, rendering, sound and views in a single Swift file on purpose: <b>ContentView.swift</b>. The iOS and Mac targets are thin entry points over the same views.</p>
+          <p class="section-intro">The browser original is plain JavaScript, HTML5 Canvas and CSS with no build step and no dependencies.</p>
+        </div>
+        <ul class="under-list">
+          <li><span><b>SwiftUI + Observation.</b> A 40 Hz simulation loop drives a single Canvas town map, with procedural sound and no audio assets.</span></li>
+          <li><span><b>Runs everywhere.</b> iOS 26 and macOS 15+. The Mac app builds with the command line tools and <code>Mac/build.sh</code> — no Xcode needed.</span></li>
+          <li><span><b>Local saves, no accounts.</b> Your chain autosaves to the device and there is nothing to sign in to, track or buy.</span></li>
+          <li><span><b>MIT licensed.</b> Read, fork and build on the source on <a href="https://github.com/leonardran/Fast-Food-Tycoon" style="color:var(--yellow)">GitHub</a>.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>Fast Food Tycoon · MIT licensed · Built by leonardran</span>
+    <div class="footer-links">
+      <a href="/play/">Play</a>
+      <a href="https://github.com/leonardran/Fast-Food-Tycoon">GitHub</a>
+      <a href="https://github.com/leonardran/Fast-Food-Tycoon/releases/latest">Releases</a>
+      <a href="https://github.com/leonardran/Fast-Food-Tycoon/blob/main/LICENSE">License</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Fastfood Tycoon</title>
+<link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <canvas id="town"></canvas>
+
+  <section id="startScreen" class="start">
+    <div class="start-frame" id="startFrame">
+      <img class="start-art" src="assets/title.jpg" alt="FastFood Tycoon" />
+      <button type="button" class="hot hot-play" id="startPlay" aria-label="Play">Play</button>
+      <button type="button" class="hot hot-shop" id="startShop" aria-label="Shop">Shop</button>
+      <button type="button" class="hot hot-stats" id="startStats" aria-label="Stats">Stats</button>
+    </div>
+  </section>
+
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="stat">
+        <span class="stat-label">Cash</span>
+        <span class="stat-value" id="cashValue">$1,500</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Today</span>
+        <span class="stat-value" id="todayValue">$0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Day</span>
+        <span class="stat-value" id="dayValue">1 · 07:00</span>
+      </div>
+      <div class="stat stat-rep">
+        <div class="stat-inline">
+          <span class="stat-label">Reputation</span>
+          <span class="stat-value small" id="repValue">20</span>
+        </div>
+        <div class="rep-bar"><i id="repFill"></i></div>
+        <div class="rep-next" id="repNext">Next · Maple Suburb at rep 28</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="speeds" id="speeds">
+        <button type="button" data-speed="0" title="Pause (Space)">❚❚</button>
+        <button type="button" data-speed="1" class="on">1×</button>
+        <button type="button" data-speed="2">2×</button>
+        <button type="button" data-speed="4">4×</button>
+      </div>
+      <button type="button" class="chip" id="soundBtn">Sound on</button>
+      <button type="button" class="chip" id="newBtn">New game</button>
+    </div>
+  </header>
+
+  <section id="tutorial" class="panel tut">
+    <div class="tut-head">
+      <span class="tut-badge">!</span>
+      <b>Tutorial</b>
+      <button type="button" class="xbtn" id="tutClose" aria-label="Dismiss tutorial">×</button>
+    </div>
+    <p id="tutText">Tap a glowing plot to build your first stand.</p>
+    <div class="tut-dots" id="tutDots"></div>
+  </section>
+
+  <div id="buildMenu" class="panel pop hidden"></div>
+
+  <aside id="shopPanel" class="panel side hidden">
+    <div class="panel-head">
+      <div>
+        <h2 id="spName">Burger Stand</h2>
+        <p class="sub" id="spWhere">Riverside Corner</p>
+      </div>
+      <button type="button" class="xbtn" id="spClose" aria-label="Close panel">×</button>
+    </div>
+
+    <canvas id="spInterior" width="660" height="250"></canvas>
+
+    <div class="rows">
+      <div class="row"><span>Takings</span><b id="spTakings">$0.00</b></div>
+      <div class="row"><span>Served</span><b id="spServed">0</b></div>
+      <div class="row"><span>In queue</span><b id="spQueue">0 / 6</b></div>
+    </div>
+
+    <div class="menu">
+      <div class="menu-head">
+        <span>Menu</span>
+        <b id="spMenuAvg">—</b>
+      </div>
+      <div class="menu-list" id="spMenuList"></div>
+    </div>
+
+    <div class="team">
+      <div class="row">
+        <span>Cook</span>
+        <span class="hire"><button type="button" id="spCookMinus" aria-label="Fire a cook">−</button><b id="spCook">0</b><button type="button" id="spCookPlus" aria-label="Hire a cook">+</button></span>
+      </div>
+      <div class="row">
+        <span>Cashier</span>
+        <span class="hire"><button type="button" id="spCashMinus" aria-label="Fire a cashier">−</button><b id="spCash">0</b><button type="button" id="spCashPlus" aria-label="Hire a cashier">+</button></span>
+      </div>
+      <div class="row"><span>Grill</span><b id="spGrill">Standard</b></div>
+      <div class="row"><span>Wages</span><b id="spWages">$0 / day</b></div>
+      <div class="row"><span>Rent</span><b id="spRent">$0 / day</b></div>
+    </div>
+    <p class="warn" id="spWarn">No team: this shop serves nobody. Hire a cook and a cashier, or visit it and work the counter yourself.</p>
+    <button type="button" class="primary upgrade-btn" id="spUpgrade">Faster grill · $320</button>
+    <div class="powers">
+      <button type="button" data-power="traffic" id="pwTraffic">Ad blitz · $150</button>
+      <button type="button" data-power="tips" id="pwTips">Double tips · $180</button>
+      <button type="button" data-power="rails" id="pwRails">Queue rails · $140</button>
+    </div>
+
+    <button type="button" class="primary visit-btn" id="spVisit">Visit the shop</button>
+    <button type="button" class="primary" id="spToggle">Close the shop</button>
+  </aside>
+
+  <section id="visitHud" class="visit-hud hidden">
+    <div class="visit-brand">
+      <span class="visit-live"></span>
+      <div>
+        <h2 id="visitName">Burger Stand</h2>
+        <p class="sub">You are behind the counter</p>
+      </div>
+    </div>
+    <div class="visit-stats">
+      <span>Takings <b id="visitTakings">$0.00</b></span>
+      <span>Ready <b id="visitReady">0</b></span>
+      <span>Served <b id="visitServed">0</b></span>
+      <span>Combo <b id="visitCombo">0</b></span>
+    </div>
+    <button type="button" class="chip" id="visitExit">Back to town</button>
+  </section>
+
+  <div id="visitHint" class="visit-hint hidden">Tap the grill to cook a burger · tap a customer (or the tray) to serve it</div>
+
+  <div id="toast" class="toast"></div>
+  <div id="hint" class="hidden">Drag to pan · Scroll or pinch to zoom · Space pauses</div>
+
+  <script src="src/util.js"></script>
+  <script src="src/map.js"></script>
+  <script src="src/economy.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/shops.js"></script>
+  <script src="src/customers.js"></script>
+  <script src="src/view3d.js"></script>
+  <script src="src/visit.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>

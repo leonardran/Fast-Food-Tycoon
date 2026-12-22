@@ -10,11 +10,18 @@ The iOS app and the Mac app are two thin entry points over the same views.
 
 ## Download
 
+**Live site:** [fast-food-tycoon.vercel.app](https://fast-food-tycoon.vercel.app)
+
 Grab the latest Mac build from the
 [Releases page](https://github.com/leonardran/Fast-Food-Tycoon/releases):
 unzip the downloaded zip, move the app to Applications and open it.
 The app is ad-hoc signed, so macOS may ask you to confirm the first launch
 (System Settings → Privacy & Security → Open Anyway).
+
+**Play in browser:** [fast-food-tycoon.vercel.app/play](https://fast-food-tycoon.vercel.app/play)
+runs the classic web original bundled in [`site/play/`](site/play). The site in
+[`site/`](site) is a plain static landing page; deploy it with
+`vercel deploy site --prod`.
 
 ## What you can do
 
@@ -128,6 +135,10 @@ Fast Food Tycoon/            iOS app target
 Fast Food TycoonTests/       unit test target
 Fast Food TycoonUITests/     UI test target
 Mac/                         Mac build: entry point, Info.plist, build.sh
+site/                        Landing page and the classic browser game
+  index.html                 landing page, deployed to Vercel
+  icon.png                   app icon for the site
+  play/                      browser original: index.html, src/, assets/
 ```
 
 Inside `ContentView.swift` the sections are marked in order:
